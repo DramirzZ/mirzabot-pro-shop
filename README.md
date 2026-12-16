@@ -1,0 +1,115 @@
+<div align="center">
+
+# 🚀 MirzaBot Pro Shop — Hybrid VPN & Digital Store Telegram Bot
+
+**All-in-One Telegram Bot for Automated VPN Subscriptions & Multi-Product Digital Store**
+
+[![English](https://img.shields.io/badge/lang-English-blue.svg)](README.md)
+[![فارسی](https://img.shields.io/badge/lang-فارسی-green.svg)](docs/README.fa.md)
+[![العربية](https://img.shields.io/badge/lang-العربية-brightgreen.svg)](docs/README.ar.md)
+[![Русский](https://img.shields.io/badge/lang-Русский-red.svg)](docs/README.ru.md)
+[![中文](https://img.shields.io/badge/lang-中文-yellow.svg)](docs/README.zh.md)
+
+</div>
+
+---
+
+## ✨ Overview
+
+**MirzaBot Pro Shop** extends [MirzaBot](https://github.com/mahdiMGF2/mirzabot) into a complete **hybrid e-commerce & VPN sales platform** inside Telegram — powered by a **single unified wallet (`Balance`)**, **5 languages**, **14 VPN panel drivers (including Guard / Erfjab)**, **12 payment gateways (including TetraPay v1)**, a **Multi-Product Digital Store**, and a **Reseller REST API**.
+
+---
+
+## 🧩 Key Features
+
+### 🔐 Automated VPN Sales (14 Supported Panels)
+| | | |
+|---|---|---|
+| **Guard (Erfjab)** ✨ *New* | **Marzban** | **Marzneshin** |
+| **Pasarguard** | **3x-ui (Sanaei)** | **Hiddify** |
+| **Rebecca** | **Nexora** | **WGDashboard** |
+| **WG-Mate** | **MikroTik** | **IBSng** |
+| **Mirza Agent** | **Manual Sale** | |
+
+- Automated account creation, QR codes, trial accounts, On-Hold activation, renewal, extra volume/time, usage reset, and subscription link revocation.
+
+### 🛒 Multi-Product Digital Shop (`shop/`)
+- **Unified Wallet:** Customers use the exact same wallet balance to buy both VPN subscriptions and digital products.
+- **Instant Auto-Delivery (Stock Inventory):** Bulk-upload accounts, licenses, gift cards, or codes; items are claimed atomically (`SELECT ... FOR UPDATE`) to prevent double-selling.
+- **Manual Fulfillment Orders:** Collect custom buyer inputs (e.g., email/game ID), notify admins with one-click **Fulfill & Deliver** or **Cancel & Refund** buttons.
+- **Order History & Recover Order:** Customers can view past purchases and recover delivered credentials anytime using their Order Code (`SHP-...`).
+- **Reseller REST API (`shop_api/v1`):** Each user can generate/revoke an `X-API-Key` to query balance, list products/stock, place automated orders, and track stats.
+
+### 💳 Payment Gateways (12 Gateways)
+- **TetraPay v1** ✨ *New* — Full `POST /payments`, authoritative server-side `POST /payments/{token}/verify`, HMAC-SHA256 signed webhooks, and Sandbox/Production toggle.
+- **Online & Automated Card-to-Card:** Zarinpal, Aqayepardakht, IranPay, Variza, AbanGateway, Manual Card-to-Card.
+- **Crypto & Telegram:** NOWPayments, Plisio, CubePay, Offline Crypto, **Telegram Stars**.
+
+### 📈 Growth & Administration
+- **Reseller / Agent System**, **Discount & Gift Codes**, **Cashback**, **Referrals**, **Lucky Wheel / Lottery**.
+- **Web Admin Panel** & **Telegram Mini App**.
+- **Full 5-Language Support:** English (`en`), Persian (`fa`), Arabic (`ar`), Russian (`ru`), Chinese (`zh`).
+
+---
+
+## 🚀 Installation
+
+### Requirements
+- **OS:** Ubuntu 22.04 / 24.04 or Debian 12 / 13
+- **Stack:** PHP 8.4+ / 8.5+, MySQL / MariaDB, Apache (with `mod_rewrite`) or Nginx, SSL certificate
+- **Domain:** Pointed to your server IP
+
+### Quick Setup
+1. Install the base stack (PHP, MySQL, Apache, SSL) using the included installer or your own LEMP/LAMP stack:
+   ```bash
+   git clone https://github.com/DramirzZ/mirzabot-pro-shop.git /var/www/html/mirzabot
+   cd /var/www/html/mirzabot
+   composer install --no-dev
+   ```
+2. Configure database credentials, bot token, domain, and admin ID in `config.php`.
+3. Import/initialize the database tables by visiting `https://<your-domain>/table.php` once (Shop tables in `shop/schema.php` are auto-created on first use).
+4. Set your Telegram Webhook to `https://<your-domain>/index.php`.
+
+---
+
+## ⚙️ Configuration Guides
+
+### 1. Adding Guard (Erfjab) Panel
+1. In the Admin Panel, go to **Add Panel** → select **`Guard (Erfjab)`**.
+2. Enter your Guard panel URL (e.g., `https://core.example.com`), admin username, and password.
+3. Authentication uses `POST /api/admins/token` with automatic token refresh on `401`.
+
+### 2. Configuring TetraPay v1 Gateway
+1. In the Admin Panel, go to **Payment Gateways** → **`💳 TetraPay`**.
+2. Set your **Bearer API Key** (`tetrapay_api_key`) and **Webhook Secret** (`whsec_...`).
+3. Register the webhook URL in your TetraPay dashboard:
+   ```text
+   https://<your-domain>/payment/tetrapay_webhook.php
+   ```
+4. Toggle **Sandbox** mode on for testing (`api.sandbox.tetra98.com`), and off for production (`api.tetra98.com`).
+
+### 3. Managing the Digital Shop
+1. Open **`🏪 مدیریت فروشگاه`** in the Admin Panel.
+2. Create categories, add `stock` (auto-delivery) or `manual` products, and bulk-upload stock lines.
+3. Users access the store from the main menu (`🛒 Shop`).
+
+---
+
+## 🔌 Reseller REST API (`shop_api/v1`)
+
+All requests require the `X-API-Key: <your_key>` header (generated by users inside the bot under **API Key**).
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/shop_api/v1/me` | Get account Telegram ID, username, and wallet balance |
+| `GET` | `/shop_api/v1/products` | List active shop products with live prices and stock |
+| `POST` | `/shop_api/v1/order` | Place an order (`{"product_id": 1, "quantity": 1}`) |
+| `GET` | `/shop_api/v1/orders` | Get recent order history |
+| `GET` | `/shop_api/v1/order/{code}` | Get order details and recover delivered item |
+| `GET` | `/shop_api/v1/stats` | Get total orders, completed count, and total spent |
+
+---
+
+## 📄 License
+
+Licensed under the **GNU General Public License v3.0 (GPL-3.0)** — see [LICENSE](LICENSE) for details. Based on [mahdiMGF2/mirzabot](https://github.com/mahdiMGF2/mirzabot).
